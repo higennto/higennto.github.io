@@ -23,7 +23,7 @@ const LABELS = {
 
 /* ------- kinematic gallery: 8 evaluated + 4 agent-authored ------- */
 const KINEMATIC = [
-  { key: "slalom",     caption: "Slalom Walking: generated motion sequence among obstacles." },
+  { key: "slalom",     caption: "Slalom Walking: generated motion sequences among obstacles." },
   { key: "pickupbox",  caption: "Pick and Place Box: grasp, carry, and set down a box." },
   { key: "ppt",        caption: "Pick and Place on Table: a four-stage long-horizon sequence composed window by window." },
   { key: "climbup",    caption: "Climbing Stairs: contact-consistent stair ascent." },
@@ -114,7 +114,7 @@ function makePill(label, color, opts = {}) {
       pills.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
       pill.classList.add("active");
       caption.textContent = t.caption;
-      setVideo(video, `assets/media/kinematic/${t.key}.mp4`, `assets/media/kinematic/${t.key}_poster.jpg`);
+      setVideo(video, `assets/media/kinematic_grid/${t.key}.mp4`, `assets/media/kinematic_grid/${t.key}_poster.jpg`);
     });
     pills.appendChild(pill);
     if (i === 0) pill.click();
