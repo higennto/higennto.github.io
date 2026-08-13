@@ -153,17 +153,23 @@
       <p class="sectionIntro">For each task, a privileged teacher tracks the generated references; it is distilled
       into a depth-conditioned student that observes only onboard depth and proprioception. SONIC, a
       general-purpose scene-blind motion tracker run zero-shot from released weights, is shown for context.
-      In the teacher and SONIC videos, the blue humanoid (and box) is the generated reference
-      the policy is tracking.</p>
+      Each video is a 3&times;3 grid of nine scenes. In the teacher and SONIC videos, the blue humanoid
+      (and box) is the generated reference the policy is tracking.</p>
       <div class="module" id="rollout-module">
         <ul class="pills pills--tasks" id="rollout-task-pills"></ul>
         <ul class="pills pills--arms" id="rollout-arm-pills"></ul>
         <div class="stage">
-          <video class="mounted" id="rollout-video" muted loop playsinline preload="none"></video>
+          <div class="grid-frame">
+            <video class="mounted" id="rollout-video" muted loop playsinline preload="none"></video>
+          </div>
+          <div class="depth-dock" id="rollout-depth-dock" hidden>
+            <div class="depth-inset">
+              <video class="mounted" id="rollout-depth-video" muted loop playsinline preload="none"></video>
+              <span class="depth-tag">onboard depth</span>
+            </div>
+          </div>
         </div>
         <div class="pill-caption" id="rollout-caption" aria-live="polite"></div>
-        <div class="metric-chip" id="rollout-metrics"></div>
-        <div class="fail-link"><a href="#" id="rollout-fail-toggle" hidden>see a failure case</a></div>
       </div>
     </div>
   </section>

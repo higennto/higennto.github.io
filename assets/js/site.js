@@ -37,27 +37,21 @@ const KINEMATIC = [
   { key: "pushbox",    caption: "Push a Box: agent-authored task program.", agent: true },
 ];
 
-/* ------- rollout module: availability mirrors what the eval produced -------
-   (an absent cell is honest: e.g. no teacher failure exists where the teacher
-   is ~100%, no SONIC success exists where it never succeeded) */
-const ROLLOUTS = {
-  slalom:     { metrics: [97.4, 62.4, 2.7],  teacher: ["succ", "fail"], student: ["succ", "fail"], sonic: ["succ", "fail"] },
-  pickupbox:  { metrics: [99.5, 81.0, 8.0],  teacher: ["succ", "fail"], student: ["succ", "fail"], sonic: ["fail"] },
-  ppt:        { metrics: [71.2, 56.8, 0.0],  teacher: ["succ", "fail"], student: ["succ", "fail"], sonic: ["fail"] },
-  climbup:    { metrics: [99.7, 96.6, 0.2],  teacher: ["succ"],         student: ["succ", "fail"], sonic: ["fail"] },
-  climbdown:  { metrics: [99.5, 96.2, 67.5], teacher: ["succ"], student: ["succ", "fail"], sonic: ["succ", "fail"] },
-  stepupdown: { metrics: [100.0, 98.3, 0.2], teacher: ["succ"],         student: ["succ", "fail"], sonic: ["fail"] },
-  chairsit:   { metrics: [99.9, 88.2, 18.3], teacher: ["succ"],         student: ["succ", "fail"], sonic: ["succ", "fail"] },
-  chairstand: { metrics: [97.6, 96.7, 35.4], teacher: ["succ", "fail"], student: ["succ", "fail"], sonic: ["succ", "fail"] },
-};
+/* ------- rollout module: one 3x3 grid per task/arm -------
+   Each grid is nine scenes (a mix of episodes), so there is no succ/fail toggle.
+   The depth-conditioned student also has a matching 3x3 onboard-depth grid,
+   popped out below the RGB grid. No metrics sit beside these renders: the grids
+   come from the per-task deployment collections, not the single-lineage metrics
+   eval, and the numbers live in the Results plots. */
+const ROLLOUT_TASKS = ["climbup", "climbdown", "stepupdown", "chairsit", "chairstand", "slalom", "pickupbox", "ppt"];
 const ARM_LABEL = {
   teacher: "Privileged teacher",
   student: "Depth student",
   sonic: "SONIC (zero-shot)",
 };
 const ARM_CAPTION = {
-  teacher: "Privileged teacher: observes privileged scene state and tracks the generated reference.",
-  student: "Depth-conditioned student: onboard depth (inset, top right) and proprioception only; no motion reference, no privileged state.",
+  teacher: "Privileged teacher: observes privileged scene state and tracks the generated reference (blue).",
+  student: "Depth-conditioned student: onboard depth (shown below-right) and proprioception only; no motion reference, no privileged state.",
   sonic: "SONIC: general-purpose scene-blind motion tracker, zero-shot from released weights. Context baseline, not part of the method.",
 };
 
@@ -119,42 +113,50 @@ function makePill(label, color, opts = {}) {
   });
 })();
 
-/* ---- rollout module ---- */
+/* ---- rollout module: 3x3 grids, student depth popped out below ---- */
 (function initRollouts() {
   const taskPills = document.getElementById("rollout-task-pills");
   const armPills = document.getElementById("rollout-arm-pills");
   const video = document.getElementById("rollout-video");
+  const depthVideo = document.getElementById("rollout-depth-video");
+  const depthDock = document.getElementById("rollout-depth-dock");
   const caption = document.getElementById("rollout-caption");
-  const metrics = document.getElementById("rollout-metrics");
-  const failToggle = document.getElementById("rollout-fail-toggle");
   if (!taskPills) return;
 
-  let task = "climbup", arm = "student", kind = "succ";
+  let task = "climbup", arm = "student";
+
+  // depth grid is looped to the RGB grid's length; nudge it back into lockstep
+  video.addEventListener("timeupdate", () => {
+    if (depthDock.hidden || depthVideo.readyState < 2) return;
+    if (Math.abs((depthVideo.currentTime || 0) - video.currentTime) > 0.2) {
+      try { depthVideo.currentTime = video.currentTime; } catch (e) {}
+    }
+  });
+  video.addEventListener("play", () => { if (!depthDock.hidden) depthVideo.play().catch(() => {}); });
+  video.addEventListener("pause", () => { if (!depthDock.hidden) depthVideo.pause(); });
 
   function update() {
-    const rec = ROLLOUTS[task];
-    const kinds = rec[arm] || [];
-    if (!kinds.includes(kind)) kind = kinds[0];
-    if (!kind) { caption.textContent = "No rollout was produced for this arm."; return; }
     setVideo(video,
-      `assets/media/rollouts/${task}_${arm}_${kind}.mp4`,
-      `assets/media/rollouts/${task}_${arm}_${kind}_poster.jpg`);
-    caption.textContent = ARM_CAPTION[arm] + (kind === "fail" ? " (failure case)" : "");
-    const [t, s, so] = rec.metrics;
-    metrics.textContent =
-      `${LABELS[task]} task success: teacher ${t}%, student ${s}%, SONIC ${so}%`;
-    metrics.title = "";
-    const hasFail = kinds.includes("fail") && kinds.includes("succ");
-    failToggle.hidden = !hasFail;
-    failToggle.textContent = kind === "fail" ? "back to a success case" : "see a failure case";
+      `assets/media/grids/${arm}_${task}.mp4`,
+      `assets/media/grids/${arm}_${task}_poster.jpg`);
+    const isStudent = arm === "student";
+    depthDock.hidden = !isStudent;
+    if (isStudent) {
+      setVideo(depthVideo,
+        `assets/media/grids/student_${task}_depth.mp4`,
+        `assets/media/grids/student_${task}_depth_poster.jpg`);
+    } else {
+      depthVideo.pause();
+    }
+    caption.textContent = ARM_CAPTION[arm];
   }
 
-  Object.keys(ROLLOUTS).forEach((key, i) => {
+  ROLLOUT_TASKS.forEach((key) => {
     const pill = makePill(LABELS[key], PALETTE[key]);
     pill.addEventListener("click", () => {
       taskPills.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
       pill.classList.add("active");
-      task = key; kind = "succ"; update();
+      task = key; update();
     });
     taskPills.appendChild(pill);
     if (key === task) pill.classList.add("active");
@@ -166,15 +168,9 @@ function makePill(label, color, opts = {}) {
     pill.addEventListener("click", () => {
       armPills.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
       pill.classList.add("active");
-      arm = a; kind = "succ"; update();
+      arm = a; update();
     });
     armPills.appendChild(pill);
-  });
-
-  failToggle.addEventListener("click", e => {
-    e.preventDefault();
-    kind = kind === "fail" ? "succ" : "fail";
-    update();
   });
 
   update();

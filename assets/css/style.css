@@ -192,11 +192,23 @@ figcaption { color: var(--muted); font-size: 0.95rem; margin-top: 14px; text-ali
 .stage { max-width: 960px; margin: 0 auto; }
 .stage--narrow { max-width: 720px; }
 .pill-caption { text-align: center; color: var(--muted); font-size: 0.95rem; margin-top: 14px; min-height: 1.4em; }
-.metric-chip {
-  text-align: center; font-family: "JetBrains Mono", monospace; font-size: 0.85rem;
-  color: var(--on-graphite-muted); margin-top: 8px; min-height: 1.3em;
+
+/* ---- depth dock: student onboard-depth grid, popped out below the RGB grid ---- */
+.grid-frame { position: relative; }
+.depth-dock { display: flex; justify-content: flex-end; margin-top: 12px; }
+.depth-dock[hidden] { display: none; }
+.depth-inset {
+  position: relative; width: 33%; max-width: 340px;
+  border: 2px solid rgba(232, 234, 237, 0.85); border-radius: 10px;
+  overflow: hidden; background: #000;
+  box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.6);
 }
-.fail-link { text-align: center; margin-top: 6px; font-size: 0.85rem; }
+.depth-inset .mounted { border: 0; border-radius: 0; box-shadow: none; }
+.depth-tag {
+  position: absolute; left: 0; bottom: 0;
+  font-size: 0.6rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  color: #fff; background: rgba(0, 0, 0, 0.6); padding: 2px 7px;
+}
 
 /* ===================== DATASET CARD ===================== */
 .dataset-card {
@@ -236,4 +248,5 @@ figcaption { color: var(--muted); font-size: 0.95rem; margin-top: 14px; text-ali
   .topbar__links { gap: 18px; }
   .topbar__links a { font-size: 0.9rem; }
   .section, .hero { scroll-margin-top: 60px; }
+  .depth-inset { width: 44%; }
 }
