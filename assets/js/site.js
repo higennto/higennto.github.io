@@ -109,7 +109,7 @@ function makePill(label, color, opts = {}) {
   const caption = document.getElementById("kinematic-caption");
   if (!pills) return;
   KINEMATIC.forEach((t, i) => {
-    const pill = makePill(LABELS[t.key], PALETTE[t.key], { agent: t.agent });
+    const pill = makePill(LABELS[t.key], PALETTE[t.key]);
     pill.addEventListener("click", () => {
       pills.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
       pill.classList.add("active");
