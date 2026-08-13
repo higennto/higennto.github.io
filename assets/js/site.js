@@ -52,8 +52,8 @@ const ARM_LABEL = {
 };
 const ARM_CAPTION = {
   teacher: "Privileged teacher: observes privileged scene state and tracks the generated reference (blue).",
-  student: "Depth-conditioned student: onboard depth (shown below-right) and proprioception only; no motion reference, no privileged state.",
-  sonic: "SONIC: general-purpose scene-blind motion tracker, zero-shot from released weights; its grid includes failure cases. Context baseline, not part of the method.",
+  student: "Depth-conditioned student: onboard depth (shown below-right) and proprioception only.",
+  sonic: "SONIC: general-purpose scene-blind motion tracker, zero-shot from released weights; its grid includes failure cases.",
 };
 
 /* ------- real deployment ------- */
