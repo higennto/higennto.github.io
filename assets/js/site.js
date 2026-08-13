@@ -38,11 +38,12 @@ const KINEMATIC = [
 ];
 
 /* ------- rollout module: one 3x3 grid per task/arm -------
-   Each grid is nine scenes (a mix of episodes), so there is no succ/fail toggle.
-   The depth-conditioned student also has a matching 3x3 onboard-depth grid,
-   popped out below the RGB grid. No metrics sit beside these renders: the grids
-   come from the per-task deployment collections, not the single-lineage metrics
-   eval, and the numbers live in the Results plots. */
+   Each grid is nine scenes. Teacher and student grids are success-only; only the
+   SONIC grid includes failure cases (SONIC is scene-blind, shown for context) —
+   so there is no succ/fail toggle. The depth-conditioned student also has a
+   matching 3x3 onboard-depth grid, popped out below the RGB grid. No metrics sit
+   beside these renders: the grids come from the per-task deployment collections,
+   not the single-lineage metrics eval, and the numbers live in the Results plots. */
 const ROLLOUT_TASKS = ["climbup", "climbdown", "stepupdown", "chairsit", "chairstand", "slalom", "pickupbox", "ppt"];
 const ARM_LABEL = {
   teacher: "Privileged teacher",
@@ -52,7 +53,7 @@ const ARM_LABEL = {
 const ARM_CAPTION = {
   teacher: "Privileged teacher: observes privileged scene state and tracks the generated reference (blue).",
   student: "Depth-conditioned student: onboard depth (shown below-right) and proprioception only; no motion reference, no privileged state.",
-  sonic: "SONIC: general-purpose scene-blind motion tracker, zero-shot from released weights. Context baseline, not part of the method.",
+  sonic: "SONIC: general-purpose scene-blind motion tracker, zero-shot from released weights; its grid includes failure cases. Context baseline, not part of the method.",
 };
 
 /* ------- real deployment ------- */
