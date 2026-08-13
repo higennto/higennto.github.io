@@ -106,14 +106,12 @@ function makePill(label, color, opts = {}) {
 (function initKinematic() {
   const pills = document.getElementById("kinematic-pills");
   const video = document.getElementById("kinematic-video");
-  const caption = document.getElementById("kinematic-caption");
   if (!pills) return;
   KINEMATIC.forEach((t, i) => {
     const pill = makePill(LABELS[t.key], PALETTE[t.key]);
     pill.addEventListener("click", () => {
       pills.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
       pill.classList.add("active");
-      caption.textContent = t.caption;
       setVideo(video, `assets/media/kinematic_grid/${t.key}.mp4`, `assets/media/kinematic_grid/${t.key}_poster.jpg`);
     });
     pills.appendChild(pill);
