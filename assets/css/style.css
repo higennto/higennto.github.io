@@ -102,7 +102,10 @@ a:hover { text-decoration: underline; }
   margin: 0 auto 18px;
   max-width: 880px;
 }
-.authors-placeholder { color: var(--muted); font-size: 1rem; margin: 0 0 26px; }
+.authors { color: var(--muted); font-size: 1rem; margin: 0 0 6px; }
+.authors a { color: var(--ink); }
+.authors sup, .affiliations sup { font-size: 0.7em; }
+.affiliations { color: var(--muted); font-size: 0.9rem; margin: 0 0 26px; }
 
 .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .links--left { justify-content: flex-start; }
